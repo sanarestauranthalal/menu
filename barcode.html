@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sana Restaurant Halal Jarry</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 40px;
+    }
+    canvas {
+      border: 1px solid #ccc;
+    }
+    #saveBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+    }
+  </style>
+  <script src="https://unpkg.com/qrious@4.0.2/dist/qrious.min.js"></script>
+</head>
+<body>
+
+  <h2>Menu</h2>
+  <canvas id="finalQR" width="300" height="300"></canvas>
+
+  <br>
+  <button id="saveBtn">Download QR Code</button>
+
+  <script>
+    const pdfUrl = "https://example.com/your-file.pdf";
+    const logoUrl = "logo.png"; // Your logo path
+
+    // Step 1: Generate QR code on hidden canvas
+    const qr = new QRious({
+      value: pdfUrl,
+      size: 300,
+      level: 'H'
+    });
+
+    const finalCanvas = document.getElementById("finalQR");
+    const ctx = finalCanvas.getContext("2d");
+
+    const qrImage = new Image();
+    qrImage.src = qr.toDataURL();
+
+    qrImage.onload = () => {
+      // Draw QR onto final canvas
+      ctx.drawImage(qrImage, 0, 0);
+
+      // Load logo
+      const logo = new Image();
+      logo.src = logoUrl;
+
+      logo.onload = () => {
+        const logoSize = 60;
+        const x = (finalCanvas.width - logoSize) / 2;
+        const y = (finalCanvas.height - logoSize) / 2;
+
+        // Draw rounded background behind logo (optional)
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(x + logoSize/2, y + logoSize/2, logoSize/2 + 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw logo
+        ctx.drawImage(logo, x, y, logoSize, logoSize);
+      };
+    };
+
+    // Save as image
+    document.getElementById("saveBtn").onclick = () => {
+      const link = document.createElement('a');
+      link.download = 'qr_with_logo.png';
+      link.href = finalCanvas.toDataURL("image/png");
+      link.click();
+    };
+  </script>
+
+</body>
+</html>
